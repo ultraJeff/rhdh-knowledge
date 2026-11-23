@@ -2,7 +2,7 @@
 
 ## Operator Deployment
 
-RHDH is deployed via the RHDH operator. Subscription channel: `fast-1.8` (or current).
+RHDH is deployed via the RHDH operator. Subscription channel: `fast-2.1` (2.y ships only to versioned `fast-X.Y` channels). See [upgrade-1.10-to-2.1.md](upgrade-1.10-to-2.1.md) for the 1.10 → 2.1 migration.
 
 ## Key Config Files
 

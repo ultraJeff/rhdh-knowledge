@@ -4,6 +4,8 @@
 
 RHDH integrates with AAP through 5 dynamic plugins that provide the Ansible page, scaffolder field extensions, catalog sync, and scaffolder actions.
 
+> **RHDH 2.1:** As of Nov 2026, `automation-portal` 2.2 and 2.3 are built for Backstage 1.49.4 (RHDH 1.10). On 2.1 the catalog backend module crashes backend startup and has to be disabled. The frontends are Old Frontend System bundles that don't render. 2.1-compatible plugins are tracked in [ANSTRAT-2456](https://redhat.atlassian.net/browse/ANSTRAT-2456). The config below is for RHDH 1.10. See [upgrade-1.10-to-2.1.md](../operations/upgrade-1.10-to-2.1.md).
+
 ## Dynamic Plugins
 
 ```yaml

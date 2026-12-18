@@ -56,5 +56,5 @@ The logic-operator writes `status.flowCRC` on every reconcile using `utils.Crc32
 ## Docs
 
 - Always verify orchestrator config against official RHDH docs, not community sites or older examples
-- Official: `https://docs.redhat.com/en/documentation/red_hat_developer_hub/<version>/html-single/orchestrator_in_red_hat_developer_hub/index`
+- Official: 2.1 docs are topic pages (search for them); 1.10 and earlier: `https://docs.redhat.com/en/documentation/red_hat_developer_hub/<version>/html-single/orchestrator_in_red_hat_developer_hub/index`. See [docs-and-research.md](../operations/docs-and-research.md).
 - Community workflows: `https://rhdhorchestrator.io/serverless-workflows` (may lag behind official plugin)

@@ -18,14 +18,16 @@ permission:
       - orchestrator
 ```
 
+With RBAC enabled, everything is **denied by default** until a policy allows it (e.g. the catalog Create button disappears).
+
 ## RBAC UI Plugin
 
-Preinstalled, disabled by default:
+RHDH 2.1 (`generally-available`):
 
 ```yaml
 plugins:
-  - package: ./dynamic-plugins/dist/backstage-community-plugin-rbac
-    disabled: false
+  - package: oci://registry.access.redhat.com/rhdh/backstage-community-plugin-rbac:{{inherit}}
+    enabled: true
 ```
 
 ## Policy CSV Format
@@ -66,6 +68,13 @@ p, role:default/plugins, argocd.view.read, read, allow
 p, role:default/plugins, kubernetes.proxy, use, allow
 p, role:default/plugins, orchestrator.workflow, read, allow
 p, role:default/plugins, orchestrator.workflow.use, update, allow
+p, role:default/plugins, quay.view.read, read, allow
+
+# ----- Role: Intelligent Assistant (2.1; replaces lightspeed.*) -----
+p, role:default/ai_users, intelligent-assistant.chat, use, allow
+p, role:default/ai_users, intelligent-assistant.notebooks, use, allow
+p, role:default/ai_users, intelligent-assistant.mcp.tools, use, allow
+p, role:default/ai_users, intelligent-assistant.skills, use, allow
 
 # ----- Role: admin plugins -----
 p, role:default/admin_plugins, kubernetes.clusters.read, read, allow
@@ -90,11 +99,15 @@ g, group:default/rhdh-platform-team, role:default/plugins
 
 The permission name is `orchestrator.workflow` with action `read` — NOT `orchestrator.workflow.read` as a single permission name. Similarly, `orchestrator.workflow.use` with action `update`.
 
-Per-workflow permissions: `orchestrator.workflow.<workflowId>` with action `read`, and `orchestrator.workflow.use.<workflowId>` with action `update`.
+Per-workflow permissions: `orchestrator.workflow.<workflowId>` with action `read`, and `orchestrator.workflow.use.<workflowId>` with action `update`. 2.1 adds `orchestrator.workflowAdminView` and `orchestrator.instanceAdminView` (both `read`). See [orchestrator/setup.md](../orchestrator/setup.md#rbac).
+
+### Intelligent Assistant permissions (2.1 breaking change)
+
+`lightspeed.chat.{read,create,update,delete}`, `lightspeed.notebooks.use` and `lightspeed.mcp.{read,manage}` became `intelligent-assistant.chat`, `.notebooks`, `.mcp.tools` (plus new `.skills`), all with the single `use` action. 2.1 **silently ignores** the old names and CRUD verbs.
 
 ### pluginsWithPermission
 
-Controls which plugins participate in the permission framework. If a plugin isn't listed, its resources are accessible to everyone by default.
+Tells the RBAC **Web UI** which plugins' permissions to list (alternatively, use the RBAC REST API permissions endpoint). It does **not** decide what's enforced: with RBAC enabled, unlisted plugins are still deny-by-default. Defaults to `catalog`, `scaffolder`, `permission`; add others you want to manage in the UI (e.g. `orchestrator`, `scorecard`).
 
 ### Best Practices
 
@@ -104,5 +117,6 @@ Controls which plugins participate in the permission framework. If a plugin isn'
 
 ## Docs
 
-- [RHDH 1.10 — Authorization and RBAC](https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authorization_in_red_hat_developer_hub/index)
-- [RHDH 1.9 Orchestrator RBAC](https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.9/html-single/orchestrator_in_red_hat_developer_hub/index)
+- [RHDH 2.1: Enable the RBAC plugin](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-proc_enable_and_give_access_to_the_role_based_access_control_rbac_feature)
+- [RHDH 2.1: Permission changes from 1.10 to 2.1](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/migrate-ai_permissions_mapping_from_1_x_to_2_1)
+- [RHDH 2.1: Orchestrator RBAC](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-proc_manage_orchestrator_plugin_permissions_using_rbac_policies)

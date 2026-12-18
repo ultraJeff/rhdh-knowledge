@@ -101,10 +101,6 @@ Keycloak can federate Okta via identity brokering. This lets RHDH and OpenShift 
 
 Reference: [redhat-na-ssa/rhdh-okta-auth](https://github.com/redhat-na-ssa/rhdh-okta-auth)
 
-## RHDH Environment Secrets
-
-RHDH uses `${{ environment.secrets.* }}` — NOT upstream Backstage's `${{ secrets.* }}`.
-
 ## Docs
 
 - [RHDH 2.1 — Enable authentication with RHBK](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-proc_enable_authentication_with_rhbk)

@@ -73,8 +73,11 @@ Argo `selfHeal` reverts any `oc patch` to managed resources, so every stop/start
   ```
 - Auxiliary provider: replace `disableIdentityResolution: true` with `signIn: { resolvers: [] }`.
 - The upstream OIDC module doesn't include `oidcSubClaimMatchingKeycloakUserId`; that resolver comes with the Keycloak auth module. We set `emailMatchingUserEntityProfileEmail` explicitly.
+- **Deferred:** the 2.1 docs say to move Keycloak (and PingFederate) off `auth.providers.oidc` onto the dedicated `keycloak` / `pingfederate` providers, with new redirect URIs (`/api/auth/keycloak/handler/frame`) and `signInPage: keycloak`. We kept Keycloak on `oidc` for the upgrade; it still works. See [keycloak-oidc.md](../authentication/keycloak-oidc.md).
+- Remove `ENABLE_AUTH_PROVIDER_MODULE_OVERRIDE` from the CR / Helm values if present.
+- **GitHub / GitLab sign-in:** the default resolver is now `userIdMatchingUserEntityAnnotation`, which needs the `github.com/user-id` / `gitlab.com/user-id` annotations written by the 2.1 org providers. Full re-sync of users and groups after upgrading. We use GitHub only as an auxiliary provider, so this didn't bite.
 - 2.1 **ignores unverified emails** at sign-in, so Keycloak users need `emailVerified=true`.
-- Guest login is no longer automatic in development mode.
+- Guest login is no longer automatic in development mode. Install the guest provider module and configure `auth.providers.guest` if you need it.
 
 ### Lightspeed → Intelligent Assistant
 - RBAC: `lightspeed.chat.{read,create,update,delete}` → `p, role:default/<role>, intelligent-assistant.chat, use, allow`. The old names are ignored silently.
@@ -104,6 +107,16 @@ Argo `selfHeal` reverts any `oc patch` to managed resources, so every stop/start
     egress:
       - ports: [{port: 80, protocol: TCP}, {port: 8080, protocol: TCP}]
   ```
+
+## Other 2.1 breaking changes (didn't affect us; check your instance)
+
+From the 2.1 release notes ("Removed features"):
+- **TechDocs MkDocs plugin allowlist.** Only built-ins run (`techdocs-core`, `search`, `material/search`, `redirects`, `group`, `material/group`); others are stripped with a warning, and `markdown_extensions` are sanitized harder. Allowlist trusted ones via `techdocs.generator.mkdocs.dangerouslyAllowAdditionalPlugins`.
+- **`dynamic-home-page` renamed to `homepage`.** The old name no longer resolves. The homepage plugins are GA in 2.1.
+- **Scorecard config moved** from `scorecard.plugins` to `scorecard.metricProviders` (provider IDs now `<plugin>.<metric>`, thresholds annotations use the full metric ID). Aggregation cards move to `app.extensions`.
+- **Global Floating Action Button removed** (deprecated since 1.9). Use the Global Header plugin.
+- Remove `APP_CONFIG_app_packageName=app-next` and `ENABLE_STANDARD_MODULE_FEDERATION=true` if you set them to try NFS on 1.x.
+- Images rebased on **RHEL 10** (10.3 from 2.1.1).
 
 ## Plugins with no 2.1 build (as of Nov 2026)
 

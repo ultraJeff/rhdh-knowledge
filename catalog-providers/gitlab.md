@@ -37,12 +37,12 @@ PAT needs `read_api` at minimum. For templates creating repos: `api` scope.
 
 ## Discovery Plugin
 
-Plugin (preinstalled, disabled by default):
+RHDH 2.1: a dynamic plugin you enable explicitly (`generally-available` in the 2.1 catalog). Not preinstalled.
 
 ```yaml
 plugins:
-  - package: ./dynamic-plugins/dist/backstage-plugin-catalog-backend-module-gitlab-dynamic
-    disabled: false
+  - package: oci://registry.access.redhat.com/rhdh/backstage-plugin-catalog-backend-module-gitlab:{{inherit}}
+    enabled: true
 ```
 
 ```yaml
@@ -68,12 +68,12 @@ catalog:
 
 ## GitLab Org Provider (User/Group Sync)
 
-Separate plugin for importing GitLab users and groups:
+Separate plugin for importing GitLab users and groups (`generally-available` in 2.1):
 
 ```yaml
 plugins:
-  - package: ./dynamic-plugins/dist/backstage-plugin-catalog-backend-module-gitlab-org-dynamic
-    disabled: false
+  - package: oci://registry.access.redhat.com/rhdh/backstage-plugin-catalog-backend-module-gitlab-org:{{inherit}}
+    enabled: true
 ```
 
 ```yaml
@@ -96,15 +96,28 @@ catalog:
 
 ## Scaffolder Actions
 
-For software templates that publish repos to GitLab:
+For software templates that publish repos to GitLab. **Technology Preview** in the 2.1 catalog (the GitHub equivalent is GA):
 
 ```yaml
 plugins:
-  - package: ./dynamic-plugins/dist/backstage-plugin-scaffolder-backend-module-gitlab-dynamic
-    disabled: false
+  - package: oci://registry.access.redhat.com/rhdh/backstage-plugin-scaffolder-backend-module-gitlab:{{inherit}}
+    enabled: true
 ```
 
 Provides: `publish:gitlab`, `publish:gitlab:merge-request`, `gitlab:group:ensureExists`.
+
+## GitLab Auth Provider
+
+For GitLab sign-in or SCM access (`generally-available` in 2.1):
+
+```yaml
+plugins:
+  - package: oci://registry.access.redhat.com/rhdh/backstage-plugin-auth-backend-module-gitlab-provider:{{inherit}}
+    enabled: true
+```
+
+- The 2.1 `userIdMatchingUserEntityAnnotation` resolver needs the `gitlab.com/user-id` annotation, which only the 2.1 org provider writes. After upgrading from 1.10, do a **full re-sync** of users and groups.
+- Unauthenticated GitLab API calls hit rate limits; always configure `integrations.gitlab` with a token.
 
 ## Gotchas
 
@@ -116,6 +129,7 @@ Provides: `publish:gitlab`, `publish:gitlab:merge-request`, `gitlab:group:ensure
 
 ## Docs
 
-- [RHDH 1.10 — GitLab integration](https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/configuring_plugins_in_red_hat_developer_hub/index)
+- [RHDH 2.1: Import users and groups](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/secure-con_import_users_and_groups_to_synchronize_enterprise_directory_data)
+- [RHDH 2.1: Migrate authentication configuration from 1.10](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/upgrade-migrate_authentication_configuration_when_upgrading_from_1_10_to_2_1)
 - [Backstage GitLab Discovery](https://backstage.io/docs/integrations/gitlab/discovery/)
 - [Backstage GitLab Org](https://backstage.io/docs/integrations/gitlab/org/)

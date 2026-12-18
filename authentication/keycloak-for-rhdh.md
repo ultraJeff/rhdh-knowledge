@@ -15,8 +15,9 @@ Example layout:
 Create an OIDC client in the RHDH realm:
 - Client type: OpenID Connect
 - Client authentication: On (confidential)
-- Valid redirect URIs: `https://<rhdh-url>/api/auth/oidc/handler/frame`
+- Valid redirect URIs: `https://<rhdh-url>/api/auth/keycloak/handler/frame` (RHDH 2.1 dedicated `keycloak` provider). If RHDH still uses the generic `oidc` provider for Keycloak, it's `/api/auth/oidc/handler/frame`.
 - Web origins: `https://<rhdh-url>`
+- RHBK 26.6+: add the `kc-admin-api` default client scope, or `keycloakOrg` user/group sync fails with 401.
 
 ## Realm Import Gotcha
 
@@ -30,7 +31,7 @@ If `clientScopes` is omitted, Keycloak creates all built-ins automatically.
 
 ## Federating External IdPs
 
-Keycloak can federate Okta, Entra ID, or other OIDC providers via identity brokering. This is the recommended architecture when RHDH needs user/group sync from an external IdP — the `keycloakOrg` catalog provider (preinstalled in RHDH) then syncs the federated users/groups.
+Keycloak can federate Okta, Entra ID, or other OIDC providers via identity brokering. This is the recommended architecture when RHDH needs user/group sync from an external IdP — the `keycloakOrg` catalog provider (GA dynamic plugin) then syncs the federated users/groups. Brokered users only exist in Keycloak after their first login unless pre-provisioned.
 
 See [okta.md](../catalog-providers/okta.md) for the Okta federation pattern.
 

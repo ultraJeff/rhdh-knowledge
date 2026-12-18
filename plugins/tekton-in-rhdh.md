@@ -4,11 +4,15 @@ Scope: How RHDH surfaces Tekton pipeline data on entity pages. Not a Tekton setu
 
 ## Plugin
 
+Community plugin (not in the Red Hat catalog). The 2.1 build needs the `!backstage-community-plugin-tekton` suffix:
+
 ```yaml
 plugins:
-  - package: 'oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-tekton:<tag>'
-    disabled: false
+  - package: 'oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/backstage-community-plugin-tekton:bs_1.54.9__4.0.5!backstage-community-plugin-tekton'
+    enabled: true
 ```
+
+The 2.1 build is a New Frontend System plugin and registers its CI tab itself. Delete any 1.x `dynamicPlugins.frontend` wiring.
 
 ## RBAC
 

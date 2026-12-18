@@ -1,18 +1,37 @@
-# Recommended RHDH Dynamic Plugins
+# Recommended RHDH Dynamic Plugins (RHDH 2.1)
+
+Names below are image names. Support levels come from the plugin catalog shipped with RHDH 2.1 (Dec 2026). "Community" means not in the Red Hat catalog; it comes from `ghcr.io/redhat-developer/rhdh-plugin-export-overlays` with a pinned `bs_1.54.9__*` tag.
+
+## Authentication (required in 2.1)
+
+No auth provider ships in the image. Enable the module for each provider you configure under `auth.providers`.
+
+| Plugin | Support |
+|--------|---------|
+| `backstage-plugin-auth-backend-module-oidc-provider` | GA |
+| `backstage-community-plugin-auth-backend-module-keycloak-provider` | GA |
+| `backstage-community-plugin-auth-backend-module-pingfederate-provider` | GA |
+| `backstage-plugin-auth-backend-module-github-provider` | GA |
+| `backstage-plugin-auth-backend-module-gitlab-provider` | GA |
+| `backstage-plugin-auth-backend-module-microsoft-provider` | GA |
+| `backstage-plugin-auth-backend-module-guest-provider` | GA (dev/testing only) |
+
+Okta: see [authentication/okta-oidc.md](../authentication/okta-oidc.md).
 
 ## Software Templates (Scaffolder Actions)
 
-| Plugin | Purpose |
-|--------|---------|
-| `backstage-plugin-scaffolder-backend-module-github-dynamic` | `publish:github` — create repos from templates (GitHub) |
-| `backstage-plugin-scaffolder-backend-module-gitlab-dynamic` | `publish:gitlab`, `gitlab:repo:push` — create repos from templates (GitLab) |
-| `roadiehq-scaffolder-backend-module-utils` | Utility actions: `roadiehq:utils:jsonata`, `roadiehq:utils:merge`, `roadiehq:utils:serialize:yaml` |
-| `roadiehq-scaffolder-backend-module-http-request` | `http:backstage:request` — HTTP calls from templates |
-| `roadiehq-scaffolder-backend-argocd` | `argocd:create-resources` — create ArgoCD apps from templates |
-| `backstage-community-backstage-plugin-scaffolder-backend-module-mta` | MTA scaffolder actions |
-| `ansible-plugin-scaffolder-backend-module-backstage-rhaap` | AAP scaffolder actions — launch job templates |
+| Plugin | Purpose | Support |
+|--------|---------|---------|
+| `backstage-plugin-scaffolder-backend-module-github` | `publish:github` | GA |
+| `backstage-plugin-scaffolder-backend-module-gitlab` | `publish:gitlab`, `gitlab:repo:push` | Tech Preview |
+| `roadiehq-scaffolder-backend-module-http-request` | `http:backstage:request` | GA |
+| `roadiehq-scaffolder-backend-module-utils` | `roadiehq:utils:jsonata`, `:merge`, `:serialize:yaml` | Community |
+| `roadiehq-scaffolder-backend-argocd` | `argocd:create-resources` | Community |
+| `backstage-community-plugin-scaffolder-backend-module-kubernetes` | Kubernetes scaffolder actions | GA |
 
 ## Orchestrator
+
+All GA in 2.1. See [orchestrator/setup.md](../orchestrator/setup.md).
 
 | Plugin | Purpose |
 |--------|---------|
@@ -20,69 +39,66 @@
 | `red-hat-developer-hub-backstage-plugin-orchestrator-backend` | Backend API |
 | `red-hat-developer-hub-backstage-plugin-orchestrator-form-widgets` | Custom form widgets |
 | `red-hat-developer-hub-backstage-plugin-scaffolder-backend-module-orchestrator` | Scaffolder-orchestrator bridge |
+| `red-hat-developer-hub-backstage-plugin-orchestrator-backend-module-loki` | Workflow logs from Loki (optional) |
 
 ## CI/CD Visibility
 
-| Plugin | Purpose |
-|--------|---------|
-| `backstage-community-plugin-argocd` + backend | ArgoCD deployment status on entity pages |
-| `backstage-community-plugin-tekton` | Tekton PipelineRun/TaskRun visibility |
-| `backstage-community-plugin-topology` | OpenShift topology view |
-| `backstage-plugin-kubernetes` + backend | K8s resource viewer |
+| Plugin | Purpose | Support |
+|--------|---------|---------|
+| `backstage-community-plugin-argocd` + `-argocd-backend` | Argo CD status on entity pages | Community |
+| `backstage-community-plugin-tekton` | Tekton PipelineRun/TaskRun visibility | Community |
+| `backstage-community-plugin-topology` | OpenShift topology view | GA |
+| `backstage-plugin-kubernetes` + `-kubernetes-backend` | K8s resource viewer | GA |
 
 ## Identity & Access
 
-| Plugin | Purpose |
-|--------|---------|
-| `backstage-community-plugin-catalog-backend-module-keycloak-dynamic` | Keycloak user/group sync |
-| `backstage-plugin-catalog-backend-module-github-dynamic` | GitHub catalog discovery |
-| `backstage-plugin-catalog-backend-module-github-org-dynamic` | GitHub org user/group sync |
-| `backstage-plugin-catalog-backend-module-gitlab-dynamic` | GitLab catalog discovery |
-| `backstage-plugin-catalog-backend-module-gitlab-org-dynamic` | GitLab org user/group sync |
-| `backstage-community-plugin-rbac` | RBAC management UI |
+| Plugin | Purpose | Support |
+|--------|---------|---------|
+| `backstage-community-plugin-catalog-backend-module-keycloak` | Keycloak user/group sync | GA |
+| `backstage-plugin-catalog-backend-module-ldap` | LDAP user/group sync | GA |
+| `backstage-plugin-catalog-backend-module-msgraph` | Entra ID user/group sync | GA |
+| `backstage-plugin-catalog-backend-module-github` | GitHub catalog discovery | GA |
+| `backstage-plugin-catalog-backend-module-github-org` | GitHub org user/group sync | GA |
+| `backstage-plugin-catalog-backend-module-gitlab` | GitLab catalog discovery | GA |
+| `backstage-plugin-catalog-backend-module-gitlab-org` | GitLab org user/group sync | GA |
+| `backstage-community-plugin-rbac` | RBAC management UI | GA |
 
 ## Notifications
 
-| Plugin | Purpose |
-|--------|---------|
-| `backstage-plugin-notifications` + backend | In-app notification system |
-| `backstage-plugin-signals` + backend | Real-time signals |
+| Plugin | Purpose | Support |
+|--------|---------|---------|
+| `backstage-plugin-notifications` + `-notifications-backend` | In-app notifications | Tech Preview |
+| `backstage-plugin-signals` + `-signals-backend` | Real-time signals | GA |
 
 ## Image Registries
 
-| Plugin | Purpose |
-|--------|---------|
-| `backstage-community-plugin-quay` | Quay image registry |
-| `backstage-community-plugin-nexus-repository-manager` | Nexus repository manager |
+| Plugin | Purpose | Support |
+|--------|---------|---------|
+| `backstage-community-plugin-quay` | Quay image registry | Community |
+| `backstage-community-plugin-nexus-repository-manager` | Nexus repository manager | Community |
 
-## Ansible
+## Not working on 2.1 (Dec 2026)
 
-| Plugin | Purpose |
-|--------|---------|
-| `ansible-plugin-backstage-rhaap` | Ansible page + UI |
-| `ansible-plugin-backstage-self-service` | AAP field extensions for templates |
-| `ansible-backstage-plugin-catalog-backend-module-rhaap` | AAP catalog backend |
+- **AAP** (`automation-portal` 2.2/2.3): built for Backstage 1.49.4. Catalog module crashes backend startup; frontends are OFS-only. See [aap-integration.md](aap-integration.md).
+- **MTA**: no 2.1 build.
+- **ACS**: OFS-only frontend; installs but renders nothing. See [acs-integration.md](acs-integration.md).
 
-## Plugin Loading
+## Plugin Loading (2.1)
 
-- **Preinstalled plugins** use `./dynamic-plugins/dist/` path — just set `disabled: false`
-- **OCI plugins** use `oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/` prefix
-- **Red Hat registry plugins** (Ansible) use `oci://registry.redhat.io/`
-- Find OCI tags: `skopeo list-tags docker://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/<plugin-name>`
-- Don't enable plugins you're not ready to configure
+- **Supported plugins**: `oci://registry.access.redhat.com/rhdh/<name>:{{inherit}}` or `ref://<name>`. The tag comes from the shipped `dynamic-plugins.default.yaml`. The 1.x `./dynamic-plugins/dist/...-dynamic` wrappers are gone.
+- **Community plugins**: `oci://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/<name>:bs_1.54.9__<version>`. Since 2.1.1 the curated list is the Optional Extras catalog (`ghcr.io/redhat-developer/rhdh-plugin-export-overlays/plugin-catalog-index:2.1`); otherwise read `spec.dynamicArtifact` from `workspaces/*/metadata/*.yaml` on the overlays `release-2.1` branches.
+- **Red Hat product plugins** (Ansible) use `oci://registry.redhat.io/...`.
+- Use `enabled: true|false`. `disabled:` is deprecated (removal planned for 2.3).
+- 2.1 also accepts the plugin list inline in the Backstage CR (`spec.application.dynamicPlugins`).
+- Frontend plugins must support the New Frontend System or they don't appear. No `dynamicPlugins.frontend` wiring; customize via `app.extensions`. To check an image, read the `io.backstage.dynamic-packages` manifest annotation for `@backstage/FrontendPlugin` features.
+- Find community tags: `skopeo list-tags docker://ghcr.io/redhat-developer/rhdh-plugin-export-overlays/<name>`. Never guess from npm versions.
+- Don't enable plugins you're not ready to configure.
 
-## ArgoCD Plugin Notes
+## Argo CD Plugin Notes
 
-The Roadie ArgoCD plugin has been replaced by the community ArgoCD plugins loaded via OCI. Disable the old defaults:
+The community Argo CD plugins (ghcr, `bs_1.54.9`) replace the old Roadie Argo CD plugin and the 1.x `backstage-community-plugin-redhat-argocd` wrapper; neither exists in 2.1, so drop any stale entries for them.
 
-```yaml
-- package: ./dynamic-plugins/dist/roadiehq-backstage-plugin-argo-cd-backend-dynamic
-  disabled: true
-- package: ./dynamic-plugins/dist/backstage-community-plugin-redhat-argocd
-  disabled: true
-```
-
-The Roadie ArgoCD scaffolder action is still needed for `argocd:create-resources` in templates (community alpha actions API not compatible with scaffolder registry in RHDH 1.10).
+The Roadie Argo CD scaffolder action is still the way to get `argocd:create-resources` in templates.
 
 ## Template GitOps Flow
 

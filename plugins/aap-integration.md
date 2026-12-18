@@ -97,7 +97,7 @@ Templates can reference the AAP token via environment secrets:
 ${{ environment.secrets.AAP_TOKEN }}
 ```
 
-This is RHDH syntax — NOT upstream Backstage's `${{ secrets.* }}`.
+This comes from `scaffolder.defaultEnvironment.secrets` (upstream Backstage, not RHDH-specific). `${{ secrets.* }}` is different: secrets the user enters in the template form.
 
 ## Using AAP in Orchestrator Workflows
 

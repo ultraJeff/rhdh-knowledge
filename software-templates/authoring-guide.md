@@ -136,25 +136,26 @@ repoName: ${{ parameters.repoName if parameters.repoName else parameters.name + 
 
 ## Steps
 
-### Core Actions (Preinstalled)
+### Core Actions (built into the scaffolder)
 
 | Action | Purpose |
 |--------|---------|
 | `fetch:template` | Copy and template a skeleton directory |
-| `publish:github` | Create a GitHub repo |
-| `publish:gitlab` | Create a GitLab repo |
 | `catalog:register` | Register a component in the RHDH catalog |
 | `debug:log` | Log a message (useful as placeholder) |
 | `debug:wait` | Pause execution (use between publish and ArgoCD) |
 
 ### Plugin Actions (Require Dynamic Plugins)
 
-| Action | Plugin Required |
+| Action | Plugin Required (RHDH 2.1) |
 |--------|----------------|
-| `argocd:create-resources` | `roadiehq-scaffolder-backend-argocd` |
-| `http:backstage:request` | `roadiehq-scaffolder-backend-module-http-request` |
-| `roadiehq:utils:*` | `roadiehq-scaffolder-backend-module-utils` |
-| `publish:gitlab:merge-request` | `backstage-plugin-scaffolder-backend-module-gitlab-dynamic` |
+| `publish:github` | `backstage-plugin-scaffolder-backend-module-github` (GA) |
+| `publish:gitlab`, `publish:gitlab:merge-request` | `backstage-plugin-scaffolder-backend-module-gitlab` (Tech Preview) |
+| `argocd:create-resources` | `roadiehq-scaffolder-backend-argocd` (community) |
+| `http:backstage:request` | `roadiehq-scaffolder-backend-module-http-request` (GA) |
+| `roadiehq:utils:*` | `roadiehq-scaffolder-backend-module-utils` (community) |
+
+Plugin loading syntax: see [plugins/recommended-plugins.md](../plugins/recommended-plugins.md#plugin-loading-21).
 
 ### The GitOps Publish Pattern
 
@@ -250,7 +251,7 @@ scaffolder:
       AAP_TOKEN: ${AAP_TOKEN}
 ```
 
-Templates reference it as `${{ environment.secrets.AAP_TOKEN }}` (RHDH syntax, NOT upstream `${{ secrets.* }}`).
+Templates reference it as `${{ environment.secrets.AAP_TOKEN }}`. This is upstream Backstage's `defaultEnvironment` feature, not RHDH-specific. Don't confuse it with `${{ secrets.* }}`, which holds secrets the user enters in the template form.
 
 ## Template for catalog-info.yaml
 

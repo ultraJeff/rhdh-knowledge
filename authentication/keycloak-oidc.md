@@ -2,9 +2,45 @@
 
 ## Approach
 
-RHDH uses the generic OIDC auth provider pointing at Keycloak. This is preinstalled and the most common pattern for RHDH on OpenShift. The `keycloakOrg` catalog provider (also preinstalled) can then sync users and groups into the RHDH catalog.
+**RHDH 2.1:** use the dedicated Keycloak auth provider (`auth.providers.keycloak`), which is GA. The 2.1 migration docs say to move Keycloak off `auth.providers.oidc`. The `keycloakOrg` catalog provider then syncs users and groups into the catalog. Both are dynamic plugins you enable explicitly; neither is preinstalled.
 
-## RHDH App-Config
+```yaml
+# dynamic-plugins.yaml
+plugins:
+  - package: oci://registry.access.redhat.com/rhdh/backstage-community-plugin-auth-backend-module-keycloak-provider:{{inherit}}
+    enabled: true
+  - package: oci://registry.access.redhat.com/rhdh/backstage-community-plugin-catalog-backend-module-keycloak:{{inherit}}
+    enabled: true
+```
+
+```yaml
+# app-config
+signInPage: keycloak
+
+auth:
+  session:
+    secret: ${BACKEND_SECRET}
+  environment: production
+  providers:
+    keycloak:
+      production:
+        baseUrl: ${KEYCLOAK_BASE_URL}
+        realm: ${KEYCLOAK_REALM}
+        clientId: ${KEYCLOAK_CLIENT_ID}
+        clientSecret: ${KEYCLOAK_CLIENT_SECRET}
+        prompt: auto
+        signIn:
+          resolvers:
+            - resolver: oidcSubClaimMatchingKeycloakUserId
+```
+
+- Keycloak client redirect URI: `https://<rhdh-url>/api/auth/keycloak/handler/frame`. It was `/api/auth/oidc/...` in 1.10.
+- The default resolver is `oidcSubClaimMatchingKeycloakUserId`. Red Hat recommends it, or `oidcLdapUuidMatchingAnnotation`, for production because both match on an immutable ID. `preferredUsernameMatchingUserEntityName` also lives in this module.
+- 2.1 ignores unverified emails, so Keycloak users need `emailVerified=true` if you use email resolvers.
+
+**Still works (verified on a running 2.1.0 instance, Dec 2026):** the generic `oidc` provider pointed at Keycloak, configured as below with `emailMatchingUserEntityProfileEmail`. You lose the Keycloak-specific resolvers. Plan to migrate.
+
+## RHDH 1.10 App-Config (generic OIDC)
 
 ```yaml
 signInPage: oidc
@@ -43,7 +79,7 @@ catalog:
             seconds: 15
 ```
 
-Dynamic plugin (preinstalled, disabled by default):
+Dynamic plugin: on 2.1 use `oci://registry.access.redhat.com/rhdh/backstage-community-plugin-catalog-backend-module-keycloak:{{inherit}}` (shown above). On 1.10 it was a preinstalled wrapper, disabled by default:
 
 ```yaml
 plugins:
@@ -71,4 +107,6 @@ RHDH uses `${{ environment.secrets.* }}` — NOT upstream Backstage's `${{ secre
 
 ## Docs
 
+- [RHDH 2.1 — Enable authentication with RHBK](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/get_started-proc_enable_authentication_with_rhbk)
+- [RHDH 2.1 — Migrate authentication configuration from 1.10](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/upgrade-migrate_authentication_configuration_when_upgrading_from_1_10_to_2_1)
 - [RHDH 1.10 — Configuring authentication](https://docs.redhat.com/en/documentation/red_hat_developer_hub/1.10/html-single/authentication_in_red_hat_developer_hub/index)

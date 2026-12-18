@@ -8,7 +8,7 @@ Yes. On clusters using the built-in OpenShift OAuth server (OCP < 4.20, or 4.20+
 
 - **OCP 4.20+ external OIDC**: If the cluster uses external OIDC (which replaces the built-in OAuth server), point RHDH at the external OIDC provider directly instead.
 - **User/group sync**: The built-in OAuth authenticates users, but you still need a catalog provider to populate User/Group entities in RHDH for RBAC. OpenShift groups are not automatically discovered by RHDH.
-- **Simpler alternative**: If the customer already has Okta/Keycloak/AD, pointing RHDH directly at that OIDC provider is usually cleaner than going through OpenShift OAuth as a middleman.
+- **Simpler alternative**: If an Okta/Keycloak/AD identity provider already exists, pointing RHDH directly at it is usually cleaner than going through OpenShift OAuth as a middleman.
 
 ## When to Recommend
 

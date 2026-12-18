@@ -118,4 +118,4 @@ namespace-approval/
 ## Known Issues
 
 - `job_template_id: 8` is hardcoded — should resolve AAP template by name
-- Image currently in registry at `nexus.ultra.lab:5000/sonataflow/namespace-approval:latest`
+- Image is tagged `:latest` in a private registry (`<registry>/sonataflow/namespace-approval:latest`); pin a version tag

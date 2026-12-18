@@ -6,7 +6,7 @@ Scope: Keycloak configuration decisions that affect RHDH specifically. Not a gen
 
 Use a dedicated realm for RHDH (e.g., `rhdh`), separate from the realm used for OpenShift cluster auth. This avoids cross-contamination of client scopes and realm settings.
 
-Example from tallgeese:
+Example layout:
 - `openshift` realm — cluster OAuth integration
 - `rhdh` realm — RHDH OIDC authentication
 

@@ -43,12 +43,25 @@ metadata:
   name: sonataflow-platform
   namespace: sonataflow-infra
 spec:
+  persistence:
+    postgresql:
+      secretRef:
+        name: sonataflow-psql-postgresql
+        userKey: postgres-username
+        passwordKey: postgres-password
+      serviceRef:
+        name: sonataflow-psql-postgresql
+        namespace: sonataflow-infra
+        databaseName: sonataflow
+        port: 5432
   services:
     dataIndex:
       enabled: true
     jobService:
       enabled: true
 ```
+
+> **Don't skip `persistence`.** Without it, the operator runs the in-memory Data Index, and any Data Index restart empties the RHDH workflow list. See [sonataflow-workflows.md](sonataflow-workflows.md#ephemeral-data-index-loses-workflows-on-restart). The Postgres instance and its secret have to exist first. The names above are examples.
 
 > **Naming note:** The product is "OpenShift Serverless Logic" but CRDs still use `sonataflow.org/v1alpha08` with kinds `SonataFlow` and `SonataFlowPlatform`.
 

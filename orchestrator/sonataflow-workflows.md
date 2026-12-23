@@ -43,6 +43,23 @@ quarkus.openapi-generator.aap.auth.BearerToken.bearer-token=${aap_token}
 
 After restarts, workflow pods must start AFTER the shared data-index is ready. If they start first, the workflow definition event fails to publish and the workflow won't appear in the orchestrator UI. Fix: restart workflow pods again once data-index is healthy.
 
+## Ephemeral Data Index Loses Workflows on Restart
+
+A `SonataFlowPlatform` without `spec.persistence` makes the operator run the **in-memory** Data Index (`logic-data-index-ephemeral-rhel9`, log line `data-index-service-inmemory`, backed by embedded Postgres inside the pod). A workflow publishes its definition to Data Index **only once, at startup**, so any Data Index restart (operator upgrade, node drain, OOM) wipes every workflow from RHDH and nothing republishes them.
+
+- Symptom: the Orchestrator page shows **Workflows (0)** even though the `SonataFlow` CRs are Ready. The RHDH backend logs `Error fetching data index swf results` with `Cannot invoke "String.endsWith(String)" because "endpoint" is null` on `/ProcessDefinitions[0]/source`.
+- Why it errors instead of just showing nothing: after the restart, a **stub** definition reappears (`id`, `version`, `metadata.status: available`, most likely from the operator's status update) with `endpoint`, `serviceUrl`, `source`, and `name` all null. Resolving `source` then throws a null-pointer error, and the whole query fails.
+- Check: query Data Index directly and look for a null `endpoint`:
+  ```bash
+  oc exec -n sonataflow-infra deploy/sonataflow-platform-data-index-service -- \
+    curl -s -X POST -H 'Content-Type: application/json' localhost:8080/graphql \
+    -d '{"query":"{ ProcessDefinitions { id endpoint serviceUrl metadata } }"}'
+  ```
+  Compare the Data Index pod's start time with each workflow pod's start time. Any workflow that started before Data Index has been lost.
+- Quick fix: delete each workflow pod (the operator recreates it, and it republishes on startup).
+- Permanent fix: give the platform `spec.persistence.postgresql` so Data Index and Jobs Service use Postgres (see the `SonataFlowPlatform` example in [setup.md](setup.md)). After the operator rolls Data Index onto the Postgres image, restart the workflow pods once more so their definitions land in the new database.
+- Seen on OSL logic-operator 1.39.3 (Dec 2026): the upgrade from 1.39.2 restarted Data Index and every workflow vanished from RHDH.
+
 ## Multi-Key Argument Maps Cause an Operator Hot Loop (OSL 1.39.x)
 
 The logic-operator writes `status.flowCRC` on every reconcile using `utils.Crc32Checksum(workflow.Spec.Flow)`, which gob-encodes the flow. Go's gob encodes maps in random order. So any workflow with a free-form map that has **2+ keys** (typically `functionRef.arguments`, or nested `payload` / `extra_vars` objects) gets a different CRC almost every time. The status update re-triggers reconcile, and the loop never settles.

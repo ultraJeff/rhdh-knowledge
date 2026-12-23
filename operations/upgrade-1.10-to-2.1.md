@@ -49,6 +49,9 @@ Argo `selfHeal` reverts any `oc patch` to managed resources, so every stop/start
 
 ### New Frontend System (OFS removed)
 - `dynamicPlugins.frontend` wiring (`mountPoints`, `dynamicRoutes`, `entityTabs`, `appIcons`, `menuItems`) is dead.
+- **No custom sidebar links.** Sidebar entries come only from plugins' `page:*` extensions. The 2.1 "Customize the sidebar menu items" docs page still shows `dynamicPlugins.frontend.default.main-menu-items`, but that key is removed (see the docs' old-to-new key mapping), and a `default.<name>` item with `to: /orchestrator` never rendered in testing.
+- **Duplicate "Home" in the sidebar.** 2.1 loads both the community `page:home` and the RH `page:homepage`. Workaround from [rhdh-plugins#5039](https://github.com/redhat-developer/rhdh-plugins/pull/5039): `app.extensions: [ - page:home: false, - page:homepage: { config: { path: /, title: Home } } ]`.
+- **`app.extensions` is an array, so yours replaces RHDH's built-in list.** RHDH's `app-config.yaml` sets `page:home` and `home-page-widget:search/search-bar: false`, and `app-config.dynamic-plugins.yaml` sets four `addon:techdocs/*` entries. Copy them into your list (check with `cat /opt/app-root/src/app-config*.yaml` in the backend container) and re-check on each upgrade.
 - 2.1 builds of Argo CD, Tekton, Quay, Nexus, GitHub Issues, GitHub PRs and Orchestrator all ship NFS feature exports and auto-register their pages, cards and tabs. Just delete the wiring.
 - Customize through `app.extensions` in app-config (`entity-card:*`, `entity-content:*`, `page:*`, `config.filter` instead of `if:`).
 - **Sidebar moves:** Orchestrator is no longer a top-level item. It lives under the collapsible **Administration** group at the bottom of the sidebar, as the plugin's own 2.1 e2e tests expect. Nav items you lack permission for are hidden. Non-admins don't see the Administration group at all, even with full Orchestrator permissions, though `/orchestrator` still works for them if they go there directly. Give them Self-Service templates that call `orchestrator:workflow:run`; see [Running Workflows as a Non-Admin](../orchestrator/setup.md#running-workflows-as-a-non-admin-21).
@@ -120,10 +123,12 @@ From the 2.1 release notes ("Removed features"):
 
 ## Plugins with no 2.1 build (as of Nov 2026)
 
-- **AAP self-service automation portal** (`automation-portal:2.2` and `:2.3`, 2.3.1 is the latest). All of it is built for Backstage 1.49.4.
+- **AAP self-service automation portal** (`automation-portal:2.2` and `:2.3`, 2.3.4 is the latest as of Dec 2026). All of it is built for Backstage 1.49.4. **Disable every Ansible entry on 2.1:**
+  - **No tag passes the 2.1 image-signature check.** The 2.1 `install-dynamic-plugins` policy (`/etc/containers/policy.json`) requires a Red Hat GPG signature on all `registry.redhat.io` images. Every `automation-portal` tag fails with `Source image rejected: A signature was required, but no signature exists`, so the init container crash-loops and the new pod never starts. The old pod keeps serving because its plugins were installed under 1.10. This only shows up on the first plugin reinstall after the upgrade (any dynamic-plugins change).
   - The **catalog backend module crashes the whole backend at startup** (`Invalid backend feature at module "rhaap" ... catalogProcessing ... received undefined`). RHDH never becomes Ready. Disable it.
   - The frontends (`ansible-plugin-backstage-rhaap`, `-self-service`) are Scalprum/OFS-only bundles, so the Ansible page and the AAP scaffolder field extensions don't render.
-  - RHDH 2.1-compatible AAP plugins are tracked in [ANSTRAT-2456](https://redhat.atlassian.net/browse/ANSTRAT-2456). Re-enable the catalog module and drop the OFS `dynamicPlugins.frontend` wiring when they ship.
+  - New-frontend support (Backstage 1.54.9) is in upstream `ansible/ansible-backstage-plugins` **v2.4.0-beta.1** (Dec 14, PR #1015), but it isn't published as an image. RHDH 2.1-compatible AAP plugins are tracked in [ANSTRAT-2456](https://redhat.atlassian.net/browse/ANSTRAT-2456) and the 2.4 release in [ANSTRAT-2652](https://redhat.atlassian.net/browse/ANSTRAT-2652). Re-enable on the 2.4 release and drop the OFS `dynamicPlugins.frontend` wiring.
+  - While disabled, `rhaap:launch-job-template` is gone, so any template using it fails.
 - **MTA**: not in the 2.1 catalog or the `release-2.1` overlays, and ghcr has no `bs_1.5x` tags. Disabled.
 
 ## Verification

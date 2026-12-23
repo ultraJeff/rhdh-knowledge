@@ -68,7 +68,9 @@ The logic-operator writes `status.flowCRC` on every reconcile using `utils.Crc32
 - Impact: we saw about 35 writes/s from two workflows. That starved the `service-accounts` APF priority level, so other operators' leader-election lease renewals passed 5s and they restarted cluster-wide.
 - Workflows without multi-key maps (e.g. the `greeting` sample) are stable.
 - Possible workaround (**untested**): give each `arguments` map a single key whose value is a jq expression that builds the object, e.g. `arguments: { body: "${ {name: .name, team: .team} }" }`. Check how your function type maps arguments to request params before relying on it.
-- Not reported upstream as of Nov 2026 (operator source: `apache/incubator-kie-tools` `packages/sonataflow-operator`, `utils/crc.go`).
+- **Still present in logic-operator 1.39.3** (the newest in the `stable` channel as of Dec 2026). In a re-enable test, `generation` stayed at 2 for 2 minutes while `flowCRC` changed on every one of 24 samples taken 5 s apart. Re-enabling a looping workflow is safe for a short test: watch `oc get sonataflow <name> -o jsonpath='{.metadata.generation} {.status.flowCRC}'`, and back out by removing the CR (prune-sync it out of Argo).
+- Not reported upstream as of Dec 2026. Operator source was `apache/incubator-kie-tools` `packages/sonataflow-operator`, `utils/crc.go`, but SonataFlow was removed from kie-tools in April 2026 (kie-issues#2285), so report through Red Hat support / the SRVLOGIC Jira project.
+- Same bug class as an RHDH operator bug ("Operator reconciliation loop caused by non-deterministic Go map iteration order in ConfigMap key handling", seen in 1.9.5). The fix pattern is the same: sort keys before hashing or serializing (for example, `json.Marshal`, which sorts map keys, instead of `gob`).
 
 ## Docs
 

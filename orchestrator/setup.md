@@ -65,6 +65,43 @@ spec:
 
 > **Naming note:** The product is "OpenShift Serverless Logic" but CRDs still use `sonataflow.org/v1alpha08` with kinds `SonataFlow` and `SonataFlowPlatform`.
 
+## Running Workflows as a Non-Admin (2.1)
+
+In 2.1, the Orchestrator page sits in the collapsible **Administration** sidebar group, and non-admins don't get that group at all. The page itself still works for them: a user with `orchestrator.workflow` (read) and `orchestrator.workflow.use` (update) can open `/orchestrator` directly and run workflows. Only the sidebar link is hidden, and the frontend hides it without checking any Orchestrator permission.
+
+The supported self-service path is a **Self-Service template** that calls the `orchestrator:workflow:run` scaffolder action (from `scaffolder-backend-module-orchestrator`):
+
+```yaml
+metadata:
+  annotations:
+    orchestrator.io/workflows: '["greeting"]'   # renders the Workflows tab on this entity
+spec:
+  type: workflow
+  steps:
+    - id: runWorkflow
+      action: orchestrator:workflow:run
+      input:
+        workflow_id: greeting          # required
+        target_entity: ${{ parameters.targetEntity }}   # optional, kind:namespace/name
+        parameters:                    # the workflow's input data
+          language: ${{ parameters.language }}
+  output:
+    links:
+      - title: Open workflow run
+        url: ${{ steps.runWorkflow.output.instanceUrl }}
+      - title: Open Workflows tab
+        url: ${{ steps.runWorkflow.output.catalogEntityUrl }}
+      - title: View all workflows
+        url: ${{ steps.runWorkflow.output.orchestratorWorkflowsUrl }}
+```
+
+How it behaves (from the 2.1 plugin code):
+- **The action runs as the user**, using their credentials. They need `orchestrator.workflow.use`, not just scaffolder permissions.
+- **The Choose button is disabled while the workflow is unavailable.** The frontend links the template to a workflow using the first `orchestrator:workflow:run` step's `workflow_id`. If there isn't one, it falls back to the first ID in the `orchestrator.io/workflows` annotation.
+- **Without `target_entity`, the output links point at the template itself.** The entity "Workflows" tab only renders on entities annotated with `orchestrator.io/workflows` (a JSON array), so annotate the template, or pass a `target_entity` that has the annotation. Otherwise the "Open Workflows tab" link lands on a missing tab.
+- The template form doesn't come from the workflow. Copy the workflow's input schema (`dataInputSchema`) into the template's `parameters` yourself, and keep the two in sync.
+- Docs: [Configure a catalog entity picker for Orchestrator workflows](https://docs.redhat.com/en/documentation/red_hat_developer_hub/2.1/extend-configure_a_catalog_entity_picker_for_orchestrator_workflows).
+
 ## RHDH Plugins (GA in 2.1)
 
 All four ship in the RHDH 2.1 catalog as `generally-available` from `registry.access.redhat.com`. Use `{{inherit}}` (or `ref://<name>`), not ghcr tags.

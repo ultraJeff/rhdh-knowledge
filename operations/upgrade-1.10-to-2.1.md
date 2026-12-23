@@ -51,7 +51,7 @@ Argo `selfHeal` reverts any `oc patch` to managed resources, so every stop/start
 - `dynamicPlugins.frontend` wiring (`mountPoints`, `dynamicRoutes`, `entityTabs`, `appIcons`, `menuItems`) is dead.
 - 2.1 builds of Argo CD, Tekton, Quay, Nexus, GitHub Issues, GitHub PRs and Orchestrator all ship NFS feature exports and auto-register their pages, cards and tabs. Just delete the wiring.
 - Customize through `app.extensions` in app-config (`entity-card:*`, `entity-content:*`, `page:*`, `config.filter` instead of `if:`).
-- **Sidebar moves:** Orchestrator is no longer a top-level item. It lives under the collapsible **Administration** group at the bottom of the sidebar, as the plugin's own 2.1 e2e tests expect. Nav items you lack permission for are hidden.
+- **Sidebar moves:** Orchestrator is no longer a top-level item. It lives under the collapsible **Administration** group at the bottom of the sidebar, as the plugin's own 2.1 e2e tests expect. Nav items you lack permission for are hidden. Non-admins don't see the Administration group at all, even with full Orchestrator permissions, though `/orchestrator` still works for them if they go there directly. Give them Self-Service templates that call `orchestrator:workflow:run`; see [Running Workflows as a Non-Admin](../orchestrator/setup.md#running-workflows-as-a-non-admin-21).
 - To check a community image for NFS support, read the `io.backstage.dynamic-packages` manifest annotation (base64 JSON) and look for `features: {".": "@backstage/FrontendPlugin"}` or `"./alpha"`.
 
 ### Orchestrator shows no workflows
